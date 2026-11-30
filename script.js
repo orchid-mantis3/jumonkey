@@ -2,6 +2,8 @@
 let gameStarted = false;
 let gamePaused = false;
 let gameFinished = false;
+let movingLeft = false;
+let movingRight = false;
 
 // filler locations
 const fillers = [
@@ -108,7 +110,6 @@ function placeBuilding(loc, onSized) {
     if (loc.tint) img.style.filter = loc.tint;
 
     img.style.left = `${loc.x}px`;
-    img.style.bottom = `${groundLevel + (loc.y || 0)}px`;
 
     grass.className = "building-grass";
 

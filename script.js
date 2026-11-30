@@ -76,6 +76,11 @@ const MAX_BUILDING_FRAC = 0.78;
 const interior = document.getElementById("interior");
 const interiorPlayer = document.getElementById("interior-player");
 const fade = document.getElementById("fade");
+const REFERENCE_GAME_HEIGHT = 900;
+
+function getSceneScale() {
+    return gameArea.clientHeight / REFERENCE_GAME_HEIGHT;
+}
 
 // interior scene
 let inInterior = false;
@@ -126,40 +131,55 @@ function groundRowPx() {
 
 // sizes a building from its picture, sets it on the ground, and lays the grass tufts in front of its base
 function fitBuilding(entry) {
+    
+function fitBuilding(entry) {
     const { loc, img, grass } = entry;
     if (!img.naturalWidth) return;
 
-    const row = groundRowPx();
-    const screenH = world.clientHeight || gameArea.clientHeight;
+    const screenH = gameArea.clientHeight;
+    const sceneScale = getSceneScale();
+    const row = screenH / GROUND_IMG_H;
 
-    // height is a share of the screen so buildings look the same size next to the monkey on any window,
-    // and they never poke out of the top of the screen
     let scale;
+
     if (loc.doorH) {
-        // to scale: a door is about as tall as the monkey (so he fits through it), but never taller than the screen allows
-        const monkeyH = (player.offsetHeight || 180) * DOOR_TO_MONKEY;
-        scale = Math.min(monkeyH / loc.doorH, (MAX_BUILDING_FRAC * screenH) / img.naturalHeight);
+        const monkeyH = playerHeight * sceneScale * DOOR_TO_MONKEY;
+        scale = Math.min(
+            monkeyH / loc.doorH,
+            (MAX_BUILDING_FRAC * screenH) / img.naturalHeight
+        );
     } else if (loc.heightFrac) {
         scale = (loc.heightFrac * screenH) / img.naturalHeight;
     } else {
-        scale = loc.scale;
+        // Scale buildings proportionally with the screen height
+        scale = loc.scale * sceneScale;
     }
+
     const width = img.naturalWidth * scale;
     const height = img.naturalHeight * scale;
 
     img.style.setProperty("width", `${width}px`, "important");
     img.style.setProperty("height", `${height}px`, "important");
     img.style.setProperty("max-width", "none", "important");
-    img.style.bottom = `${(GROUND_IMG_H - GROUND_BASE_ROW) * row + (loc.y || 0)}px`;
 
-    // grass strip: the same grass as the ground layer, cut out and laid over the base of the building
-    const margin = 24;
+    // Anchor the building to the same ground row at every resolution
+    img.style.bottom =
+        `${(GROUND_IMG_H - GROUND_BASE_ROW) * row + (loc.y || 0) * sceneScale}px`;
+
+    // Grass overlay scales with the environment
+    const margin = 24 * sceneScale;
+
     grass.style.left = `${loc.x - margin}px`;
     grass.style.width = `${width + margin * 2}px`;
-    grass.style.height = `${(GRASS_BOTTOM_ROW - GRASS_TOP_ROW) * row}px`;
-    grass.style.bottom = `${(GROUND_IMG_H - GRASS_BOTTOM_ROW) * row}px`;
+    grass.style.height =
+        `${(GRASS_BOTTOM_ROW - GRASS_TOP_ROW) * row}px`;
+
+    grass.style.bottom =
+        `${(GROUND_IMG_H - GRASS_BOTTOM_ROW) * row}px`;
+
     grass.style.backgroundSize = `auto ${screenH}px`;
-    grass.style.backgroundPosition = `${-(loc.x - margin)}px ${-GRASS_TOP_ROW * row}px`;
+    grass.style.backgroundPosition =
+        `${-(loc.x - margin)}px ${-GRASS_TOP_ROW * row}px`;
 
     if (entry.onSized) entry.onSized(width);
 }
@@ -189,7 +209,10 @@ function placeBuilding(loc, onSized) {
     world.insertBefore(grass, player);
 }
 
-window.addEventListener("resize", () => placedBuildings.forEach(fitBuilding));
+window.addEventListener("resize", () => {
+    placedBuildings.forEach(fitBuilding);
+    placedCharacters.forEach(fitCharacter);
+});
 
 // scenery
 fillers.forEach((loc) => placeBuilding(loc));
@@ -203,31 +226,48 @@ locations.forEach((loc, index) => {
     });
 });
 
-// characters, placed relative to their location's x
-// row: "back" = higher up & behind the monkey (default), "front" = lower & in front of him
+
+const placedCharacters = [];
+
+function fitCharacter(entry) {
+    const { img, loc, ch } = entry;
+    const sceneScale = getSceneScale();
+    const row = ch.row || "back";
+
+    const lift = ch.y !== undefined
+        ? ch.y
+        : (row === "back" ? 45 : -25);
+
+    const size = ch.size ||
+        playerWidth * (row === "back" ? 0.9 : 1.05);
+
+    img.style.left = `${loc.x + ch.dx * sceneScale}px`;
+    img.style.bottom = `${(playerBottom + lift) * sceneScale}px`;
+    img.style.width = `${size * sceneScale}px`;
+    img.style.height = `${size * sceneScale}px`;
+}
+
+// Characters, positioned relative to their location
 locations.forEach((loc) => {
     (loc.characters || []).forEach((ch) => {
         const img = new Image();
         const row = ch.row || "back";
 
-        // depth: back row is higher, smaller and behind; front row is lower, bigger and in front
-        const lift = ch.y !== undefined ? ch.y : (row === "back" ? 45 : -25);
-        const size = ch.size || playerWidth * (row === "back" ? 0.9 : 1.05);
-
         img.className = "character";
         img.src = ch.src;
-        img.style.left = `${loc.x + ch.dx}px`;
-        img.style.bottom = `${playerBottom + lift}px`;
-        img.style.width = `${size}px`;
-        img.style.height = `${size}px`;
-        img.style.zIndex = row === "back" ? "2" : "4";   // the monkey is 3
+        img.style.zIndex = row === "back" ? "2" : "4";
 
         if (ch.flip) img.style.transform = "scaleX(-1)";
         if (ch.filter) img.style.filter = ch.filter;
 
+        const entry = { img, loc, ch };
+        placedCharacters.push(entry);
+
+        fitCharacter(entry);
         world.insertBefore(img, player);
     });
 });
+
 
 // fades into an interior, then runs onReady
 // fades into an interior, then runs onReady

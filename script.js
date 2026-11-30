@@ -338,13 +338,13 @@ const endings = [
         minBananas: 13,
         title: "Normal Ending",
         text:
-            "Nice work, {name}!  Still have to adapt to changing climate “insert motivational quote” stats about meeting e-waste goals and how that can mitigate climate change etc. It's not too late to make a difference. Link to resources and infographic"
+            "Nice work, {name}!  You have a great start at building some good e-waste practices, but you can always improve! Click 'See My Jungle' to read more about your impact!"
     },
     {
         minBananas: 0,
         title: "Bad Ending",
         text:
-            "Good try, {name}! Your family has to adapt to the changing climate and sees a reduction in standard of living. Go into stats on how not reducing e-waste and pollution and how that relates to global warming. Rainforests are not thriving because soil and runoff water is contaminated with toxic materials. Try again and see how many bananas you can collect! It's not too late to make a difference. Link to resources and infographic"
+            "Good try, {name}! Your family has to adapt to the changing climate and sees a reduction in standard of living. Go into stats on how not reducing e-waste and pollution and how that relates to global warming. Rainforests are not thriving because soil and runoff water is contaminated with toxic materials. Try again and see how many bananas you can collect! It's not too late to make a difference. Click 'See My Jungle' to read more about your impact!"
     }
 ];
 

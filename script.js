@@ -390,19 +390,19 @@ const endings = [
         minBananas: 19,
         title: "Good Ending",
         text:
-            "Wow, {name}! Your family lives on for multiple generations, learning from your e-waste disposal habits, leading to a great global decrease in e-waste!! Click 'See My Jungle' to read more about your impact!"
+            "Wow, {name}! Your family lives on for multiple generations, learning from your e-waste disposal habits, leading to a great global decrease in e-waste!! Click 'See My Jungle' to learn more about your impact!"
     },
     {
         minBananas: 13,
         title: "Normal Ending",
         text:
-            "Nice work, {name}!  You have a great start at building some good e-waste practices, but you can always improve! Click 'See My Jungle' to read more about your impact!"
+            "Nice work, {name}!  You have a great start at building and passing down some good e-waste practices, but you can always improve! Click 'See My Jungle' to learn more about your impact!"
     },
     {
         minBananas: 0,
         title: "Bad Ending",
         text:
-            "Good try, {name}! Your family has to adapt to the changing climate and sees a reduction in standard of living. Go into stats on how not reducing e-waste and pollution and how that relates to global warming. Rainforests are not thriving because soil and runoff water is contaminated with toxic materials. Try again and see how many bananas you can collect! It's not too late to make a difference. Click 'See My Jungle' to read more about your impact!"
+            "Good try, {name}! Your family has to adapt to the changing climate and sees a reduction in standard of living. Your home rainforest is no longer thriving because the soil and runoff water has been contaminated with toxic materials. Try again and see how many bananas you can collect! It's not too late to make a difference. Click 'See My Jungle' to learn more about your impact!"
     }
 ];
 

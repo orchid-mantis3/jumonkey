@@ -1,3 +1,40 @@
+// game states
+let gameStarted = false;
+let gamePaused = false;
+let gameFinished = false;
+
+// filler locations
+const fillers = [
+    { x: 2900, src: "assets/buildings/filler-building1.png", scale: 6 },
+    { x: 3700, src: "assets/buildings/filler-building2.png", scale: 6 },
+    { x: 6000, src: "assets/buildings/filler-building1.png", scale: 6 }
+];
+
+// locations of scenarios
+const locations = [
+    { x: 800, src: "assets/buildings/school.png", scale: 4,
+        interior: "assets/buildings/interiors/class.png",
+        interiorSpot: { x: 0.5, y: 0.618} },
+    { x: 2080, src: "assets/buildings/bakery.png", scale: 1,
+        characters: [
+            { src: "assets/characters/friend1.png", dx: 130, flip: true, row: "back" },
+            { src: "assets/characters/friend2.png", dx: 420, flip: true, row: "front" }
+    ]},
+    { x: 3300 },
+    { x: 4200, src: "assets/buildings/school.png", scale: 4,
+        interior: "assets/buildings/interiors/class.png",
+        interiorSpot: { x: 0.5, y: 0.618} },
+    { x: 5500, src: "assets/buildings/apt-building.png", scale: 5,
+        interior: "assets/buildings/interiors/apt.png",
+        interiorSpot: { x: 0.5, y: 0.58 } },
+    { x: 6600, src: "assets/buildings/work.png", scale: 7,
+        interior: "assets/buildings/interiors/work.png",
+        interiorSpot: { x: 0.5, y: 0.6 } }
+];
+
+// checkpoint positions
+const checkpoints = locations.map((loc) => loc.x);
+
 // scenery
 const placedBuildings = [];
 const placedCharacters = [];

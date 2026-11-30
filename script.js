@@ -34,7 +34,7 @@ function fitBuilding(entry) {
 
     const width = img.naturalWidth * scale;
     const height = img.naturalHeight * scale;
-    const GROUND_BASE_ROW = 153;
+    
 
     img.style.setProperty("width", `${width}px`, "important");
     img.style.setProperty("height", `${height}px`, "important");

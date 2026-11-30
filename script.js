@@ -129,9 +129,7 @@ function groundRowPx() {
     return (world.clientHeight || gameArea.clientHeight) / GROUND_IMG_H;
 }
 
-// sizes a building from its picture, sets it on the ground, and lays the grass tufts in front of its base
-function fitBuilding(entry) {
-    
+// sizes a building from its picture, sets it on ground, and lays grass in front of base
 function fitBuilding(entry) {
     const { loc, img, grass } = entry;
     if (!img.naturalWidth) return;

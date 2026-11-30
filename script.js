@@ -34,12 +34,12 @@ function fitBuilding(entry) {
 
     const width = img.naturalWidth * scale;
     const height = img.naturalHeight * scale;
-    
 
     img.style.setProperty("width", `${width}px`, "important");
     img.style.setProperty("height", `${height}px`, "important");
     img.style.setProperty("max-width", "none", "important");
 
+    const GROUND_BASE_ROW = 153;
     // building position
     img.style.bottom =
         `${(GROUND_IMG_H - GROUND_BASE_ROW) * row + (loc.y || 0) * sceneScale}px`;

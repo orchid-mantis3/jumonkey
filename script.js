@@ -62,7 +62,7 @@ let walkFrame = 0;
 let walkTimer = 0;
 
 // where the monkey's feet touch the ground (raise to lift buildings, lower to sink them)
-const groundLevel = 170;
+const groundLevel = 117;
 
 // responsive scene sizing (900px is the original desktop design height)
 function getDeviceScale() {
@@ -96,14 +96,14 @@ const locations = [
     { x: 800, src: "assets/buildings/school.png", scale: 4,
         interior: "assets/buildings/interiors/class.png",
         interiorSpot: { x: 0.5, y: 0.618} },
-    { x: 2080, src: "assets/buildings/bakery.png", scale: 1,
+    { x: 2080, src: "assets/buildings/bakery.png", scale: 0.8, y: -10,
         characters: [
             { src: "assets/characters/friend1.png", dx: 130, flip: true, row: "back" },
             { src: "assets/characters/friend2.png", dx: 420, flip: true, row: "front" }
     ]},
     { x: 3300 },
     { x: 4200, src: "assets/buildings/school.png", scale: 4 },
-    { x: 5500, src: "assets/buildings/apt-building.png", scale: 5,
+    { x: 5500, src: "assets/buildings/apt-building.png", scale: 6,
         interior: "assets/buildings/interiors/apt.png",
         interiorSpot: { x: 0.5, y: 0.58 } },
     { x: 6600, src: "assets/buildings/work.png", scale: 7,
@@ -165,8 +165,20 @@ locations.forEach((loc, index) => {
     });
 });
 
+
 // characters, placed relative to their location's x
 // row: "back" = higher up & behind the monkey (default), "front" = lower & in front of him
+function positionCharacter(entry) {
+    const { img, loc, ch, lift, size } = entry;
+    const deviceScale = getDeviceScale();
+
+    img.style.left = `${loc.x + ch.dx * deviceScale}px`;
+    img.style.bottom = `${(playerBottom + lift) * deviceScale}px`;
+    img.style.width = `${size * deviceScale}px`;
+    img.style.height = `${size * deviceScale}px`;
+}
+
+// places characters relative to their building
 locations.forEach((loc) => {
     (loc.characters || []).forEach((ch) => {
         const img = new Image();
@@ -178,16 +190,16 @@ locations.forEach((loc) => {
 
         img.className = "character";
         img.src = ch.src;
-        img.style.left = `${loc.x + ch.dx}px`;
-        img.style.bottom = `${playerBottom + lift}px`;
-        img.style.width = `${size}px`;
-        img.style.height = `${size}px`;
         img.style.zIndex = row === "back" ? "2" : "4";   // the monkey is 3
 
         if (ch.flip) img.style.transform = "scaleX(-1)";
         if (ch.filter) img.style.filter = ch.filter;
 
-        placedCharacters.push({ img, loc, ch, lift, size });
+        const entry = { img, loc, ch, lift, size };
+
+        placedCharacters.push(entry);
+        positionCharacter(entry);
+
         world.insertBefore(img, player);
     });
 });
@@ -625,12 +637,7 @@ window.addEventListener("resize", () => {
     placedBuildings.forEach((entry) => entry.sizeBuilding());
 
     // keeps characters aligned with their original locations
-    placedCharacters.forEach(({ img, loc, ch, lift, size }) => {
-        img.style.left = `${loc.x + ch.dx}px`;
-        img.style.bottom = `${playerBottom + lift}px`;
-        img.style.width = `${size}px`;
-        img.style.height = `${size}px`;
-    });
+    placedCharacters.forEach(positionCharacter);
 
     if (inInterior) placeInteriorPlayer();
 

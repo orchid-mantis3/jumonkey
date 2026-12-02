@@ -1,3 +1,4 @@
+
 const player = document.getElementById("player");
 const world = document.getElementById("world");
 const gameArea = document.getElementById("game-area");
@@ -20,8 +21,8 @@ const bananaTotal = document.getElementById("banana-total");
 const playerWidth = 180;
 const playerSpeed = 250;
 const playerHeight = 180;
-const playerBottom = 100;   
-const dialogueGap = 10;     
+const playerBottom = 100;
+const dialogueGap = 10;
 const dialogueMaxWidth = 780; // wide enough for a 2x2 grid of answers (kid-ui.css)
 const worldWidth = 7500;
 world.style.width = `${worldWidth}px`;
@@ -45,7 +46,7 @@ let collectedBananas = 0;
 
 // player name for intro
 let playerName = "";
-let sceneStep = null; 
+let sceneStep = null;
 
 // tracks answers
 let playerChoices = [];   // playerChoices[questionIndex] = index of the answer picked
@@ -62,6 +63,16 @@ let walkTimer = 0;
 
 // where the monkey's feet touch the ground (raise to lift buildings, lower to sink them)
 const groundLevel = 170;
+
+// responsive scene sizing (900px is the original desktop design height)
+function getDeviceScale() {
+    const screenH = gameArea.clientHeight || window.innerHeight || 900;
+    return Math.max(0.65, Math.min(screenH / 900, 1.15));
+}
+
+const placedBuildings = [];
+const placedCharacters = [];
+
 const interior = document.getElementById("interior");
 const interiorPlayer = document.getElementById("interior-player");
 const fade = document.getElementById("fade");
@@ -83,7 +94,7 @@ const fillers = [
 // locations of scenarios
 const locations = [
     { x: 800, src: "assets/buildings/school.png", scale: 4,
-        interior: "assets/buildings/interiors/classPLACEHOLDER.png",
+        interior: "assets/buildings/interiors/class.png",
         interiorSpot: { x: 0.5, y: 0.618} },
     { x: 2080, src: "assets/buildings/bakery.png", scale: 1,
         characters: [
@@ -96,7 +107,7 @@ const locations = [
         interior: "assets/buildings/interiors/apt.png",
         interiorSpot: { x: 0.5, y: 0.58 } },
     { x: 6600, src: "assets/buildings/work.png", scale: 7,
-        interior: "assets/buildings/interiors/workPLACEHOLDER.png",
+        interior: "assets/buildings/interiors/work.png",
         interiorSpot: { x: 0.5, y: 0.58 } }
 ];
 
@@ -109,20 +120,29 @@ function placeBuilding(loc, onSized) {
 
     img.className = "building";
     img.style.left = `${loc.x}px`;
-    img.style.bottom = `${groundLevel + (loc.y || 0)}px`;
+
+    const entry = { loc, img, onSized };
+    placedBuildings.push(entry);
 
     // sizes from the real image so the pixels stay even
     function sizeBuilding() {
-        const width = img.naturalWidth * loc.scale;
-        const height = img.naturalHeight * loc.scale;
+        if (!img.naturalWidth) return;
+
+        const deviceScale = getDeviceScale();
+        const scale = loc.scale * deviceScale;
+        const width = img.naturalWidth * scale;
+        const height = img.naturalHeight * scale;
 
         img.style.setProperty("width", `${width}px`, "important");
         img.style.setProperty("height", `${height}px`, "important");
         img.style.setProperty("max-width", "none", "important");
+        img.style.left = `${loc.x}px`;
+        img.style.bottom = `${(groundLevel + (loc.y || 0)) * deviceScale}px`;
 
         if (onSized) onSized(width);
     }
 
+    entry.sizeBuilding = sizeBuilding;
     img.addEventListener("load", sizeBuilding);
     img.src = loc.src;
 
@@ -167,11 +187,11 @@ locations.forEach((loc) => {
         if (ch.flip) img.style.transform = "scaleX(-1)";
         if (ch.filter) img.style.filter = ch.filter;
 
+        placedCharacters.push({ img, loc, ch, lift, size });
         world.insertBefore(img, player);
     });
 });
 
-// fades into an interior, then runs onReady
 // fades into an interior, then runs onReady
 function enterInterior(src, spot, onReady) {
     fade.classList.add("on");
@@ -215,10 +235,14 @@ function placeInteriorPlayer() {
     const feetX = roomLeft + roomW * currentSpot.x;
     const feetY = roomTop + roomH * currentSpot.y;
 
+    // scales the monkey with the device while keeping him proportional to the room
+    const playerSize = 150 * getDeviceScale();
+    interiorPlayer.style.width = `${playerSize}px`;
+    interiorPlayer.style.height = `${playerSize}px`;
     interiorPlayer.style.transform = "none";
     interiorPlayer.style.bottom = "auto";
-    interiorPlayer.style.left = `${feetX - interiorPlayer.offsetWidth / 2}px`;
-    interiorPlayer.style.top = `${feetY - interiorPlayer.offsetHeight}px`;
+    interiorPlayer.style.left = `${feetX - playerSize / 2}px`;
+    interiorPlayer.style.top = `${feetY - playerSize}px`;
 }
 
 // fades back out to the world, then runs onDone
@@ -238,7 +262,7 @@ function exitInterior(onDone) {
 // QUESTIONS
 // =====================================
 
-// Each answer gives a different number of bananas 
+// Each answer gives a different number of bananas
 // The total at the end decides which ending the player gets.
 //
 
@@ -281,7 +305,7 @@ const questions = [
             { text: "My brother might be old enough to have a phone now. This can be his first! Repair it and gift it to your little brother and then get yourself a refurbished newer phone.", bananas: 3, response: "Great job at finding a way to extend your phone's lifepsan and opting for a refurbished phone over a new one. This reduces a lot more e-waste in the longrun than you think, with this mindset." }
         ]
     },
-    
+
     {
         title: "Assignments...",
         question:
@@ -458,7 +482,7 @@ function initializeGame() {
     typingTimer = null;
     typingState = null;
 
-        // resets interior
+    // resets interior
     interior.classList.add("hidden");
     inInterior = false;
 
@@ -597,6 +621,17 @@ function positionQuestionBox() {
 }
 
 window.addEventListener("resize", () => {
+    // refits buildings for the new screen size
+    placedBuildings.forEach((entry) => entry.sizeBuilding());
+
+    // keeps characters aligned with their original locations
+    placedCharacters.forEach(({ img, loc, ch, lift, size }) => {
+        img.style.left = `${loc.x + ch.dx}px`;
+        img.style.bottom = `${playerBottom + lift}px`;
+        img.style.width = `${size}px`;
+        img.style.height = `${size}px`;
+    });
+
     if (inInterior) placeInteriorPlayer();
 
     if (!questionBox.classList.contains("hidden")) {
@@ -651,6 +686,7 @@ function confirmName() {
         if (input) input.focus();
         return;
     }
+
     playerName = name;
     sceneStep = "greeting";
 
@@ -793,7 +829,7 @@ function checkAnswer(selectedAnswer, questionIndex) {
     collectedBananas += choice.bananas;
     bananaTotal.textContent = collectedBananas;
 
-    const reward = `🍌 +${choice.bananas} ${choice.bananas === 1 ? 
+    const reward = `🍌 +${choice.bananas} ${choice.bananas === 1 ?
                     "banana" : "bananas"}!`;
 
     feedback.textContent = `${reward} ${choice.response}`;
@@ -828,7 +864,7 @@ continueButton.addEventListener("click", () => {
         return;
     }
 
-        // hides curr question
+    // hides curr question
     questionBox.classList.add("hidden");
 
     const next = () => {

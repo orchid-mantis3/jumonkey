@@ -100,7 +100,7 @@ const locations = [
         characters: [
             { 
                 src: "assets/characters/friend1.png",
-                dx: 90,
+                dx: 20,
                 flip: true,
                 row: "front",
                 y: -10

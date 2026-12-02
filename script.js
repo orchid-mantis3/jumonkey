@@ -98,9 +98,20 @@ const locations = [
         interiorSpot: { x: 0.5, y: 0.618} },
     { x: 2080, src: "assets/buildings/bakery.png", scale: 0.8, y: -10,
         characters: [
-            { src: "assets/characters/friend1.png", dx: 130, flip: true, row: "back" },
-            { src: "assets/characters/friend2.png", dx: 420, flip: true, row: "front" }
-    ]},
+            { 
+                src: "assets/characters/friend1.png",
+                dx: 90,
+                flip: true,
+                row: "front",
+                y: -10
+            },
+            { 
+                src: "assets/characters/friend2.png",
+                dx: 420,
+                flip: true,
+                row: "front"
+            }
+        ]},
     { x: 3300 },
     { x: 4200, src: "assets/buildings/school.png", scale: 4 },
     { x: 5500, src: "assets/buildings/apt-building.png", scale: 6,
